@@ -185,27 +185,32 @@ def default_llm() -> BaseLLM:
     import os
 
     openai_key = os.getenv("OPENAI_API_KEY")
+    openai_model = os.getenv("OPENAI_MODEL")
     openrouter_key = os.getenv("OPENROUTER_API_KEY")
+    openrouter_model = os.getenv("OPENROUTER_MODEL")
 
-    if not openai_key and openrouter_key:
+    if openrouter_key and openrouter_model and not (openai_key and openai_model):
         from ragrank.integrations.openrouter import OpenrouterLLM
 
-        model = os.getenv("OPENROUTER_MODEL")
-        if not model:
-            raise KeyError(
-                "OPENROUTER_MODEL environment variable is not set"
-            )
-        return OpenrouterLLM(model=model)
+        return OpenrouterLLM(model=openrouter_model)
 
     if openai_key:
         from ragrank.integrations.openai import OpenaiLLM
 
-        model = os.getenv("OPENAI_MODEL")
-        if not model:
+        if not openai_model:
             raise KeyError(
                 "OPENAI_MODEL environment variable is not set"
             )
-        return OpenaiLLM(model=model)
+        return OpenaiLLM(model=openai_model)
+
+    if openrouter_key:
+        from ragrank.integrations.openrouter import OpenrouterLLM
+
+        if not openrouter_model:
+            raise KeyError(
+                "OPENROUTER_MODEL environment variable is not set"
+            )
+        return OpenrouterLLM(model=openrouter_model)
 
     raise KeyError(
         "No LLM configuration found. Please set OPENAI_API_KEY and OPENAI_MODEL, "
