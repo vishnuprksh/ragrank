@@ -2,6 +2,7 @@
 
 from time import time
 
+from ragrank.bridge.pydantic import Field
 from ragrank.llm import BaseLLM, LLMResult
 from ragrank.utils.llm import get_env_var
 
@@ -21,11 +22,16 @@ class OpenaiLLM(BaseLLM):
 
     Attributes:
         name (str): The name of the language model.
+        model (str): The name of the model to use.
 
     Methods:
         generate_text: Generates text using the OpenAI language model.
 
     """
+
+    model: str = Field(
+        description="The name of the model to use for OpenAI.",
+    )
 
     @property
     def name(self) -> str:
@@ -40,7 +46,7 @@ class OpenaiLLM(BaseLLM):
     def generate_text(
         self,
         text: str,
-        llm_name: str = "gpt-3.5-turbo",
+        llm_name: str | None = None,
         initial_msg: str = "You are a helpful assistant",
     ) -> LLMResult:
         """
@@ -49,13 +55,16 @@ class OpenaiLLM(BaseLLM):
         Args:
             text (str): The user's input text.
             llm_name (str, optional): Name of the language model.
-                Defaults to "gpt-3.5-turbo".
+                Overrides the default model if provided.
             initial_msg (str, optional): Initial message for the conversation.
                 Defaults to "You are a helpful assistant".
 
         Returns:
             LLMResult: Result containing the generated text and other metadata.
         """
+        if llm_name is None:
+            llm_name = self.model
+
         start_time = time()
         client = OpenAI(api_key=get_env_var("OPENAI_API_KEY"))
         completion = client.chat.completions.create(

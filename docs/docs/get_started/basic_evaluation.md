@@ -1,31 +1,58 @@
 (basic-evaluation)=
 # Basic Evaluation
 
+To perform the basic evaluation, you need to configure an LLM provider. 
 
-Set your `OPENAI_API_KEY` as an environment variable
+**Please choose ONE of the following options based on your preference.**
 
 ```{admonition} Attention
 :class: Tip
 
-By default, we are using the OpenAI LLM for internal operations. You can change it later on. So please set your valid `OPENAI_API_KEY`, otherwise you will get internal error 🤓.
+We use these LLMs for internal evaluation metrics. You must set both the API key and the model name for your chosen provider, otherwise you will encounter an error 🤓.
 ```
 
-Set the API key with running this in the terminal. replace `<your_api_key>` with your actual API key.
+### Option 1: Using OpenAI
+
+If you are using OpenAI, set your API key (which you can create at [platform.openai.com/api-keys](https://platform.openai.com/api-keys)) and the model name in your terminal:
+
 ```bash
-export OPENAI_API_KEY="<your_api_key>"
+export OPENAI_API_KEY="<your_openai_api_key>"
+export OPENAI_MODEL="gpt-4o"
 ```
 
-Alternatively, you can set the API key in python with `os` module. replace `<your_api_key>` with your actual API key.
+You can find the list of available OpenAI models at [platform.openai.com/docs/models](https://platform.openai.com/docs/models).
 
-```python
-import os
+### Option 2: Using OpenRouter
 
-os.environ["OPENAI_API_KEY"] = "<your_api_key>"
+If you prefer OpenRouter, set the API key (which you can create at [openrouter.ai/keys](https://openrouter.ai/keys)) and the model name in your terminal:
+
+```bash
+export OPENROUTER_API_KEY="<your_openrouter_api_key>"
+export OPENROUTER_MODEL="meta-llama/llama-3-8b-instruct:free"
 ```
 
-To perform the evaluation in Python, open the `main.py` file and add the following code:
+You can find the list of available OpenRouter models at [openrouter.ai/models](https://openrouter.ai/models).
 
-```python
+---
+
+### Verify Configuration
+
+Before running your evaluation, you can verify that your LLM configuration is set up correctly by running the following command in your terminal:
+
+```bash
+ragrank test-config
+```
+
+This will check your environment variables and ensure the LLM can be initialized correctly.
+
+---
+
+### Run Evaluation
+
+To perform the evaluation, you can create a `main.py` file and run it directly from your terminal:
+
+```bash
+cat <<EOF > main.py
 from ragrank import evaluate
 from ragrank.dataset import from_dict
 from ragrank.metric import response_relevancy
@@ -41,10 +68,13 @@ data = from_dict({
 result = evaluate(data, metrics=[response_relevancy])
 
 # Display the evaluation results
-result.to_dataframe()
+print(result.to_dataframe())
+EOF
+
+python main.py
 ```
 
-After adding the code, run the `main.py` file.
+By setting the environment variables, Ragrank automatically picks up the right model and provider.
 
 Congratulations 🎉, you have done your first step. 
 > A journey of thousand miles starts with the first step 🌱.
