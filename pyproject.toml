@@ -20,6 +20,9 @@ dependencies = [
     "openai>=1.14.2",
 ]
 
+[project.scripts]
+ragrank = "ragrank.cli:main"
+
 [project.urls]
 Repository = "https://github.com/Auto-Playground/ragrank"
 
